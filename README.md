@@ -70,4 +70,4 @@ This project was built with AI-assisted coding (Claude Code): I set the directio
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party files keep their own terms: icons in `frontend/assets/icons` are listed with their licences in `icons-credits.json`.
+MIT, see [LICENSE](LICENSE). Third-party files keep their own terms (see [NOTICE](NOTICE)): icons in `frontend/assets/icons` are listed with their licences in `icons-credits.json`.
