@@ -68,4 +68,6 @@ This project was built with AI-assisted coding (Claude Code): I set the directio
 - Deploy to a low-cost mainnet such as Base or Polygon.
 - Profile photo, ENS name support, or a soulbound (non-transferable) card.
 
-Third-party icons in `frontend/assets/icons` are listed with their licences in `icons-credits.json`.
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party files keep their own terms: icons in `frontend/assets/icons` are listed with their licences in `icons-credits.json`.
