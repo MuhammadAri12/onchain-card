@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-chain business card · OnChain Card</title>
+<meta name="description" content="An NFT business card read straight from the CardNFT contract, together with its owner's wallet.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#060a14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="../card3d.css">
+<link rel="stylesheet" href="../glass.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="bar">
+  <div class="wrap bar__in">
+    <a class="logo brand-logo" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">OnChain Card</a>
+    <a class="btn btn--primary" href="../index.html#studio">Create NFT card</a>
+  </div>
+</header>
+
+<main class="wrap view">
+  <div class="view__card c3d-stage">
+    <div class="c3d" data-card3d><div class="card" id="card" aria-busy="true"></div><span class="c3d__glare" aria-hidden="true"></span></div>
+  </div>
+
+  <div class="view__side">
+    <section class="panel" id="info" role="status" aria-live="polite">Loading card from the blockchain…</section>
+
+    <section class="panel">
+      <h2>Verify the card owner</h2>
+      <p class="muted">Want to make sure the person in front of you really owns this card? Ask them to press the button below from their wallet. The signature is free, with no gas.</p>
+      <button class="btn btn--secondary" id="prove" type="button">Prove card ownership</button>
+      <div class="status" id="proveStatus" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="../contract.js"></script>
+<script src="../common.js"></script>
+<script src="../card3d.js"></script>
+<script src="../glass.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+let owner;
+const EXT = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+(async () => {
+  const info = document.getElementById("info");
+  const cardEl = document.getElementById("card");
+  try {
+    if (!id || !/^\d+$/.test(id)) throw new Error("Invalid card ID.");
+    const c = readContract();
+    const [card, own] = await c.getCard(id);
+    owner = own;
+    // Gambar diambil dari tokenURI on-chain: bukti bahwa ini data asli kontrak
+    const uri = await c.tokenURI(id);
+    const meta = JSON.parse(atob(uri.split(",")[1]));
+    cardEl.innerHTML = `<img alt="Business card of ${esc(card.name)}" src="${meta.image}">`;
+    cardEl.removeAttribute("aria-busy");
+    document.title = `${card.name} · OnChain Card`;
+
+    const ex = EXPLORER[window.CARD_CONFIG.chainId];
+    const links = card.links.split(",").map(s => s.trim()).filter(Boolean)
+      .map(l => { const href = /^https?:\/\//.test(l) ? l : "https://" + l;
+        return `<a target="_blank" rel="noopener noreferrer" href="${esc(href)}">${esc(l.replace(/^https?:\/\/(www\.)?/, ""))}${EXT}</a>`; }).join("");
+    const chips = card.skills.split(",").map(s => s.trim()).filter(Boolean).map(s => `<span>${esc(s)}</span>`).join("");
+    info.innerHTML = `
+      <span class="badge">Verified on-chain</span>
+      <h1>${esc(card.name)}</h1>
+      <p class="lead">${esc(card.title)}</p>
+      ${chips ? `<div class="chips">${chips}</div>` : ""}
+      ${links ? `<div class="links">${links}</div>` : ""}
+      <dl class="owner"><dt>Owner wallet</dt><dd><code>${owner}</code></dd>
+        <dt>Card</dt><dd><code>#${id} · ${short(window.CARD_CONFIG.address)}</code></dd></dl>
+      ${ex ? `<a class="link" target="_blank" rel="noopener" href="${ex}/nft/${window.CARD_CONFIG.address}/${id}">View NFT on the explorer</a>` : ""}`;
+  } catch (e) {
+    cardEl.removeAttribute("aria-busy");
+    info.innerHTML = `<span class="status err">Card not found: ${esc(errMsg(e))}</span>`;
+  }
+})();
+
+// Bukti kepemilikan: tanda tangan pesan berisi waktu, lalu dicocokkan dengan pemilik NFT
+document.getElementById("prove").onclick = async () => {
+  const st = document.getElementById("proveStatus");
+  try {
+    const eth = await getMetaMask();
+    if (!eth) throw new Error("Open this page in a wallet browser (e.g. MetaMask mobile).");
+    const signer = await new ethers.BrowserProvider(eth).getSigner();
+    const msg = `I own OnChain Card #${id}\nTime: ${new Date().toISOString()}`;
+    const sig = await signer.signMessage(msg);
+    const who = ethers.verifyMessage(msg, sig);
+    if (who.toLowerCase() === owner.toLowerCase()) setStatus(st, `Verified: ${short(who)} owns this card.`, "ok");
+    else setStatus(st, `Wallet ${short(who)} does not own this card.`, "err");
+  } catch (e) { setStatus(st, errMsg(e), "err"); }
+};
+</script>
+</body>
+</html>

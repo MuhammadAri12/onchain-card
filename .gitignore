@@ -1,0 +1,43 @@
+node_modules
+.env
+artifacts
+cache
+typechain-types
+*.log
+frontend/.taste-skill
+frontend/shots
+
+# Vercel (ID proyek lokal)
+.vercel
+frontend/.vercel
+
+# Hasil render video & file kerja video (kode sumber video tetap disimpan)
+output/*
+!output/video/
+output/video/*
+!output/video/src/
+output/video/src/index.v*.html
+.motion/
+
+# Kit desain: simpan hanya bagian yang dipakai halaman
+frontend/assets/*
+!frontend/assets/system.css
+!frontend/assets/system.js
+!frontend/assets/backgrounds/
+!frontend/assets/diagrams/
+!frontend/assets/layout/
+!frontend/assets/motion/
+!frontend/assets/ui/
+!frontend/assets/icons/
+frontend/assets/icons/*
+!frontend/assets/icons/icon.css
+!frontend/assets/icons/icons-credits.json
+!frontend/assets/icons/ethereum.svg
+!frontend/assets/icons/metamask.svg
+!frontend/assets/icons/ui-qr-code.svg
+!frontend/assets/icons/ui-search.svg
+!frontend/assets/icons/ui-store.svg
+
+# Gambar kerja logo
+brand/renders/
+brand/concepts*.png
