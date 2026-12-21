@@ -11,12 +11,8 @@ frontend/shots
 .vercel
 frontend/.vercel
 
-# Hasil render video & file kerja video (kode sumber video tetap disimpan)
-output/*
-!output/video/
-output/video/*
-!output/video/src/
-output/video/src/index.v*.html
+# Video peluncuran dan kode sumbernya (tidak disimpan di repo)
+output/
 .motion/
 
 # Kit desain: simpan hanya bagian yang dipakai halaman

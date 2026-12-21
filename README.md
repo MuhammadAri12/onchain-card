@@ -7,6 +7,12 @@ A digital business card minted as an ERC-721 NFT. The card image (an SVG) and it
 
 ![OnChain Card website](docs/screenshot.png)
 
+## Launch video
+
+[![Watch the 45-second launch video](docs/video-thumbnail.png)](https://github.com/MuhammadAri12/onchain-card/releases/tag/v1.0)
+
+Click the image to watch the 45-second launch video (16:9 and 9:16 versions).
+
 ## Features
 
 - **Fully on-chain card:** `tokenURI` returns JSON and a 600×340 SVG as base64, built in Solidity. User input is escaped before it goes into the SVG.
@@ -24,7 +30,6 @@ A digital business card minted as an ERC-721 NFT. The card image (an SVG) and it
 | Network | Ethereum Sepolia testnet |
 | Frontend | Plain HTML, CSS and JavaScript, ethers.js, MetaMask |
 | Hosting | Vercel, custom domain |
-| Launch video | HTML + JavaScript rendered frame by frame with headless Chrome and ffmpeg; sound effects synthesized in Node.js |
 
 ## Project structure
 
@@ -35,7 +40,6 @@ test/CardNFT.test.js       Unit tests
 frontend/index.html        Landing page and Studio: form, live preview, mint, QR
 frontend/card/index.html   Page opened from the QR code: reads the chain, no wallet needed
 frontend/qrstyle.js        Styled holographic QR code (rounded modules, rounded eyes)
-output/video/src/          Source of the 45-second launch video (render.mjs, sfx.mjs)
 ```
 
 ## Run it locally
